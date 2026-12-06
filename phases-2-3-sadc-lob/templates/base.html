@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}SADC Billing{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head><body>
+<header class="top"><div class="brand">SADC<small>Attendance and billing operations</small></div>
+{% if current_user %}<nav aria-label="Main">{% set ep = request.endpoint or '' %}
+{% if can('claims') %}<a href="{{ url_for('dashboard') }}" class="{{ 'on' if ep=='dashboard' }}">Dashboard</a>{% endif %}
+<a href="{{ url_for('participants') }}" class="{{ 'on' if ep.startswith('participant') }}">Participants</a>
+{% if can('payers') %}<a href="{{ url_for('payers') }}" class="{{ 'on' if ep.startswith('payer') }}">Payers</a>{% endif %}
+<a href="{{ url_for('staff') }}" class="{{ 'on' if ep=='staff' }}">Staff</a>
+<a href="{{ url_for('attendance') }}" class="{{ 'on' if ep.startswith('attendance') }}">Attendance</a>
+{% if can('claims') %}<a href="{{ url_for('claims') }}" class="{{ 'on' if ep.startswith('claim') }}">Claims</a>{% endif %}
+{% if can('audit') %}<a href="{{ url_for('audit') }}" class="{{ 'on' if ep=='audit' }}">Audit</a>{% endif %}
+{% if can('notes') %}<a href="{{ url_for('notes') }}" class="{{ 'on' if ep.startswith('note') }}">Care notes</a>{% endif %}
+{% if can('security_log') %}<a href="{{ url_for('security_log') }}" class="{{ 'on' if ep=='security_log' }}">Security log</a>{% endif %}
+{% if can('hipaa_page') %}<a href="{{ url_for('hipaa_page') }}" class="{{ 'on' if ep=='hipaa_page' }}">HIPAA</a>{% endif %}</nav>
+<div class="who"><span>{{ current_user.name }}</span><span class="rolechip">{{ current_user.role }}</span>
+<form class="inline" method="post" action="{{ url_for('logout') }}"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="signout">Sign out</button></form></div>{% endif %}</header>
+<main>{% with msgs = get_flashed_messages(with_categories=true) %}{% for cat, m in msgs %}<div class="flash {{ cat }}" role="alert">{{ m }}</div>{% endfor %}{% endwith %}
+{% block body %}{% endblock %}</main></body></html>

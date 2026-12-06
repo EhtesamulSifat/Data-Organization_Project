@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block body %}
+<h1>Staff and credentials</h1>
+<p class="lede">Only direct-care staff with a current CPR card and HIPAA and wellness records under 365 days old can verify attendance (rule C6).</p>
+<div class="card wrap"><table><tr><th>Name</th><th>Role</th><th>CPR expires</th><th>HIPAA training</th><th>Wellness clearance</th><th>Can verify attendance</th></tr>
+{% for r in rows %}<tr><td>{{ r.staff_last_name }}, {{ r.staff_first_name }}</td><td>{{ r.job_role }}</td>
+<td><span class="pill {{ 'ok' if r.cpr_ok else 'bad' }}">{{ r.cpr_expiration_date|dfmt }}</span></td>
+<td><span class="pill {{ 'ok' if r.hipaa_ok else 'bad' }}">{{ r.hipaa_cert_date|dfmt }}</span></td>
+<td><span class="pill {{ 'ok' if r.wellness_ok else 'bad' }}">{{ r.wellness_clearance_date|dfmt }}</span></td>
+<td>{% if r.direct_care and r.cpr_ok and r.hipaa_ok and r.wellness_ok %}<span class="pill ok">Yes</span>{% elif not r.direct_care %}<span class="pill">Not a direct-care role</span>{% else %}<span class="pill bad">No, credential out of date</span>{% endif %}</td></tr>{% endfor %}</table></div>
+{% endblock %}

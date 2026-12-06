@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block body %}
+<h1>Exception and utilization audit</h1>
+<p class="lede">LEFT OUTER JOINs keep the rows that have no match, which is how missing claims, unused authorizations and absent participants show up.</p>
+<div class="card wrap"><h2>Billable visits with no claim</h2><table><tr><th>Date</th><th>Participant</th><th class="n">Hours</th><th>Matching authorization</th><th class="n">Day rate</th><th>Status</th></tr>
+{% for r in unbilled %}<tr><td>{{ r.service_date|dfmt }}</td><td>{{ r.last_name }}, {{ r.first_name }}</td><td class="n">{{ r.hours_attended }}</td><td>{{ r.auth_number or '-' }}<br><span class="muted">{{ r.payer_name or '' }}</span></td><td class="n">{{ r.contracted_day_rate|money if r.contracted_day_rate else '-' }}</td>
+<td><span class="pill {{ 'ok' if r.blocker=='Ready to bill' else 'bad' }}">{{ r.blocker }}</span></td></tr>{% else %}<tr><td colspan="6" class="muted">Every billable visit has a claim.</td></tr>{% endfor %}</table></div>
+<div class="card wrap"><h2>Active authorizations and unused capacity</h2><table><tr><th>Participant</th><th>Authorization</th><th>Payer</th><th>Ends</th><th class="n">Used</th><th class="n">Left</th></tr>
+{% for r in capacity %}<tr><td>{{ r.last_name }}, {{ r.first_name }}</td><td>{{ r.auth_number }}</td><td>{{ r.payer_name }}</td><td>{{ r.effective_end_date|dfmt }}</td><td class="n">{{ r.units_used }} / {{ r.total_approved_units }}</td><td class="n">{{ r.units_left }}</td></tr>{% endfor %}</table></div>
+<div class="card wrap"><h2>Payers with no claims</h2><table><tr><th>Payer</th><th>Plan</th><th class="n">Authorizations</th><th class="n">Claims</th><th>Status</th></tr>
+{% for r in idle_payers %}<tr><td>{{ r.payer_name }}</td><td>{{ r.plan_type }}</td><td class="n">{{ r.authorizations }}</td><td class="n">{{ r.claims }}</td><td><span class="pill {{ 'ok' if r.is_active else 'bad' }}">{{ 'Active' if r.is_active else 'Inactive' }}</span></td></tr>{% else %}<tr><td colspan="5" class="muted">Every payer has at least one claim.</td></tr>{% endfor %}</table></div>
+<form class="filters" method="get"><div><label for="days">Visit window for the participant check</label><select id="days" name="days">{% for n in [7,14,30,60,90] %}<option value="{{ n }}" {{ 'selected' if days==n }}>Last {{ n }} days</option>{% endfor %}</select></div><button class="btn alt">Update</button></form>
+<div class="card wrap"><h2>Active participants with no visit since {{ since|dfmt }}</h2><table><tr><th>Participant</th><th>CIN</th><th>Mobility</th><th>Last visit</th></tr>
+{% for r in inactive %}<tr><td><a href="{{ url_for('participant_detail', pid=r.participant_id) }}">{{ r.last_name }}, {{ r.first_name }}</a></td><td>{{ r.cin_number }}</td><td>{{ r.mobility_status }}</td><td>{{ r.last_visit|dfmt if r.last_visit else 'Never' }}</td></tr>
+{% else %}<tr><td colspan="4" class="muted">Every active participant attended recently.</td></tr>{% endfor %}</table></div>
+{% endblock %}

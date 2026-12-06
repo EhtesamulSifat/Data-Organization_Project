@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block body %}
+<h1>Add care note</h1>
+<div class="filters">{% for t in types %}<a class="btn {{ '' if ntype==t else 'alt' }}" href="{{ url_for('note_new', note_type=t) }}">{{ t }}</a>{% endfor %}</div>
+{% if ntype %}<form class="f card" method="post"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><input type="hidden" name="note_type" value="{{ ntype }}"><input type="hidden" name="save" value="1">
+<div><label for="participant_id">Participant</label><select id="participant_id" name="participant_id">{% for p in participants %}<option value="{{ p.participant_id }}" {{ 'selected' if f.participant_id==p.participant_id|string }}>{{ p.last_name }}, {{ p.first_name }}</option>{% endfor %}</select></div>
+<div><label for="staff_id">Recorded by</label><select id="staff_id" name="staff_id">{% for s in staff %}<option value="{{ s.staff_id }}" {{ 'selected' if f.staff_id==s.staff_id|string }}>{{ s.staff_last_name }}, {{ s.staff_first_name }}</option>{% endfor %}</select></div>
+{% for key, label, kind, opts in types[ntype] %}<div class="{{ 'full' if kind in ('textarea','lines') else '' }}"><label for="{{ key }}">{{ label }}</label>
+{% if kind=='choice' %}<select id="{{ key }}" name="{{ key }}">{% for o in opts %}<option {{ 'selected' if f[key]==o }}>{{ o }}</option>{% endfor %}</select>
+{% elif kind=='textarea' or kind=='lines' %}<textarea id="{{ key }}" name="{{ key }}" rows="3" style="width:100%">{{ f[key] }}</textarea>
+{% elif kind=='bool' %}<select id="{{ key }}" name="{{ key }}"><option value="yes">Yes</option><option value="no">No</option></select>
+{% elif kind=='date' %}<input id="{{ key }}" type="date" name="{{ key }}" value="{{ f[key] }}">
+{% elif kind=='int' %}<input id="{{ key }}" name="{{ key }}" inputmode="numeric" value="{{ f[key] }}">
+{% else %}<input id="{{ key }}" name="{{ key }}" value="{{ f[key] }}" maxlength="1000">{% endif %}</div>{% endfor %}
+<div class="full"><p class="hint">The note stores the participant's name as it is today, so the record stays accurate if the name changes later.</p><button class="btn">Save note</button> <a class="btn alt" href="{{ url_for('notes') }}">Cancel</a></div></form>
+{% else %}<p class="lede">Pick a note type. Each type has its own fields.</p>{% endif %}
+{% endblock %}

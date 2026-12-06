@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block body %}
+<h1>Claims</h1>
+<p class="lede">Each row joins the claim to its visit, participant, authorization and payer.</p>
+<form class="filters" method="get"><div><label for="q">Name or claim number</label><input id="q" name="q" value="{{ term }}"></div>
+<div><label for="status">Status</label><select id="status" name="status"><option value="">All</option>{% for s in statuses %}<option {{ 'selected' if status==s }}>{{ s }}</option>{% endfor %}</select></div>
+<button class="btn alt">Filter</button><a class="btn" href="{{ url_for('claim_generate') }}">Generate claim</a></form>
+<div class="card wrap"><table><tr><th>Claim</th><th>Service date</th><th>Participant</th><th>Payer</th><th>Authorization</th><th class="n">Hours</th><th class="n">Billed</th><th class="n">Paid</th><th>Status</th><th></th></tr>
+{% for r in rows %}<tr><td>{{ r.claim_control_number }}</td><td>{{ r.service_date|dfmt }}</td><td>{{ r.last_name }}, {{ r.first_name }}</td><td>{{ r.payer_name }}</td><td>{{ r.auth_number }}</td><td class="n">{{ r.hours_attended }}</td><td class="n">{{ r.billed_amount|money }}</td><td class="n">{{ r.paid_amount|money }}</td>
+<td><span class="pill {{ r.claim_status }}">{{ r.claim_status }}</span></td><td><a class="btn alt sm" href="{{ url_for('claim_adjudicate', claim_id=r.claim_id) }}">Update</a></td></tr>
+{% else %}<tr><td colspan="10" class="muted">No claims match these filters.</td></tr>{% endfor %}</table></div>
+{% endblock %}

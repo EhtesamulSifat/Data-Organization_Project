@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block body %}
+<h1>{{ 'Add payer' if mode=='new' else 'Edit payer' }}</h1>
+<form class="f card" method="post"><input type="hidden" name="_csrf" value="{{ csrf_token }}">
+<div class="full"><label for="payer_name">Payer name</label><input id="payer_name" name="payer_name" value="{{ p.payer_name }}" required maxlength="100"></div>
+<div><label for="plan_type">Plan type</label><select id="plan_type" name="plan_type">{% for t in plans %}<option {{ 'selected' if p.plan_type==t }}>{{ t }}</option>{% endfor %}</select></div>
+<div><label for="electronic_payer_id">Electronic payer ID</label><input id="electronic_payer_id" name="electronic_payer_id" value="{{ p.electronic_payer_id }}" required maxlength="20"></div>
+<div><label for="contracted_day_rate">Contracted day rate ($)</label><input id="contracted_day_rate" name="contracted_day_rate" inputmode="decimal" value="{{ p.contracted_day_rate }}" required></div>
+<div class="full"><button class="btn">Save payer</button> <a class="btn alt" href="{{ url_for('payers') }}">Cancel</a></div></form>
+{% endblock %}

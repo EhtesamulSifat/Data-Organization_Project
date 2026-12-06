@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block body %}
+<h1>{{ 'Add participant' if mode=='new' else 'Edit participant' }}</h1>
+<form class="f card" method="post"><input type="hidden" name="_csrf" value="{{ csrf_token }}">
+<div><label for="first_name">First name</label><input id="first_name" name="first_name" value="{{ p.first_name }}" required maxlength="50"></div>
+<div><label for="last_name">Last name</label><input id="last_name" name="last_name" value="{{ p.last_name }}" required maxlength="50"></div>
+<div><label for="cin_number">CIN (example AB12345C)</label><input id="cin_number" name="cin_number" value="{{ p.cin_number }}" required maxlength="8"></div>
+<div><label for="date_of_birth">Date of birth</label><input id="date_of_birth" type="date" name="date_of_birth" value="{{ p.date_of_birth }}" required></div>
+<div><label for="gender">Gender</label><select id="gender" name="gender">{% for g in ['F','M','O'] %}<option {{ 'selected' if p.gender==g }}>{{ g }}</option>{% endfor %}</select></div>
+<div><label for="mobility_status">Mobility</label><select id="mobility_status" name="mobility_status">{% for m in mobility %}<option {{ 'selected' if p.mobility_status==m }}>{{ m }}</option>{% endfor %}</select></div>
+<div class="full"><label for="street_address">Street address</label><input id="street_address" name="street_address" value="{{ p.street_address }}" required maxlength="120"></div>
+<div><label for="city">City</label><input id="city" name="city" value="{{ p.city }}" required></div>
+<div><label for="state">State</label><input id="state" name="state" value="{{ p.state }}" required maxlength="2"></div>
+<div><label for="zip_code">ZIP code</label><input id="zip_code" name="zip_code" value="{{ p.zip_code }}" required></div>
+<div><label for="phone_number">Phone (optional)</label><input id="phone_number" name="phone_number" value="{{ p.phone_number or '' }}" maxlength="15"></div>
+{% if mode=='new' %}<div class="full"><h2>Primary emergency contact</h2></div>
+<div><label for="contact_first">First name</label><input id="contact_first" name="contact_first" value="{{ p.contact_first }}" required></div>
+<div><label for="contact_last">Last name</label><input id="contact_last" name="contact_last" value="{{ p.contact_last }}" required></div>
+<div><label for="contact_rel">Relationship</label><input id="contact_rel" name="contact_rel" value="{{ p.contact_rel }}" required></div>
+<div><label for="contact_phone">Phone</label><input id="contact_phone" name="contact_phone" value="{{ p.contact_phone }}" required></div>{% endif %}
+<div class="full"><button class="btn">Save participant</button> <a class="btn alt" href="{{ url_for('participants') }}">Cancel</a></div></form>
+{% endblock %}

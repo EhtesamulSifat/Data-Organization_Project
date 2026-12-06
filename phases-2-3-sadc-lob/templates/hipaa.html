@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block body %}
+<h1>HIPAA Security Rule control map</h1>
+<p class="lede">How this app supports the three safeguard groups of the Security Rule, with live evidence from the database. A teaching map for a small practice, not a compliance certification.</p>
+<div class="stats"><div class="stat"><b>{{ tally.Implemented }}</b><span>Built into the app</span></div><div class="stat"><b>{{ tally['Provided by Azure'] }}</b><span>Provided by Azure</span></div>
+<div class="stat {{ 'warn' if tally.Partial }}"><b>{{ tally.Partial }}</b><span>Partial: needs a practice decision</span></div><div class="stat"><b>{{ tally.total }}</b><span>Controls mapped</span></div></div>
+{% for cat, rule in cats %}<div class="card wrap"><h2>{{ cat }} safeguards <span class="muted" style="font-weight:400;font-size:.85rem">{{ rule }}</span></h2>
+<table><tr><th>Rule</th><th>Control</th><th>What the app does</th><th>Status</th><th>Live evidence</th><th>Cost to a small practice</th></tr>
+{% for c in controls if c.category == cat %}<tr><td>{{ c.cite }}</td><td><b>{{ c.title }}</b></td><td>{{ c.how }}</td>
+<td><span class="pill {{ 'ok' if c.status != 'Partial' else 'warn' }}">{{ c.status }}</span></td><td>{{ c.evidence }}</td><td>{{ c.cost }}</td></tr>{% endfor %}</table></div>{% endfor %}
+{% endblock %}

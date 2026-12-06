@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block body %}
+<div class="login"><h1>Sign in</h1>
+<p class="lede">This system holds protected health information. Every sign-in, page view and change is recorded.</p>
+<form class="card f" method="post" autocomplete="off"><input type="hidden" name="_csrf" value="{{ csrf_token }}">
+<div class="full"><label for="username">Username</label><input id="username" name="username" maxlength="50" required autofocus></div>
+<div class="full"><label for="password">Password</label><input id="password" name="password" type="password" required></div>
+<div class="full"><button class="btn" style="width:100%">Sign in</button>
+<p class="hint">Five wrong passwords lock the account for 15 minutes. Sessions end after {{ session_minutes }} minutes without activity.</p></div></form></div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block body %}
+<h1>{{ p.first_name }} {{ p.last_name }} <span class="pill {{ 'ok' if p.is_active else 'bad' }}">{{ 'Active' if p.is_active else 'Inactive' }}</span></h1>
+{% if level == 'emergency' %}<div class="banner bad" role="alert"><b>Emergency access active</b> for about {{ bg_left }} more minute(s). Everything you open is logged and flagged for review.</div>{% endif %}
+{% if level == 'masked' %}<div class="banner" role="note"><b>Restricted view.</b> Your role ({{ current_user.role }}) only needs the name, CIN and authorizations to bill. Clinical details and emergency contacts are hidden (HIPAA minimum necessary).</div>{% endif %}
+<div class="grid g2">
+{% if level == 'masked' %}<div class="card"><h2>Profile</h2><p>CIN {{ p.cin_number }}<br><span class="muted">Date of birth, address, phone and mobility are hidden.</span></p></div>
+<div class="card"><h2>Emergency access</h2><p class="muted">Use only if this person is in danger and you need their full record now. You must say why. The request is logged, flagged and expires in 15 minutes.</p>
+<form method="post" action="{{ url_for('participant_break_glass', pid=p.participant_id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token }}">
+<label for="reason">Reason for emergency access</label><input id="reason" name="reason" minlength="15" maxlength="250" required placeholder="What is happening and why you need the record">
+<p><button class="btn danger sm" style="width:auto">Break glass</button></p></form></div>
+{% else %}<div class="card"><h2>Profile</h2><p>CIN {{ p.cin_number }}<br>Born {{ p.date_of_birth|dfmt }}, {{ p.mobility_status }}<br>{{ p.street_address }}, {{ p.city }}, {{ p.state }} {{ p.zip_code }}<br>{{ p.phone_number or 'No phone on file' }}</p>
+{% if can('participant_edit') %}<a class="btn alt sm" href="{{ url_for('participant_edit', pid=p.participant_id) }}">Edit</a>{% endif %}</div>
+<div class="card"><h2>Emergency contacts</h2>{% for c in contacts %}<p>{{ c.contact_first_name }} {{ c.contact_last_name }}, {{ c.relationship_type }}<br>{{ c.primary_phone }} {% if c.is_primary_contact %}<span class="pill ok">Primary</span>{% endif %}</p>{% endfor %}</div>{% endif %}</div>
+<div class="card wrap"><h2>Authorizations</h2><table><tr><th>Number</th><th>Payer</th><th>Window</th><th class="n">Days/wk</th><th class="n">Used</th><th>Status</th></tr>
+{% for a in auths %}<tr><td>{{ a.auth_number }}</td><td>{{ a.payer_name }}</td><td>{{ a.effective_start_date|dfmt }} to {{ a.effective_end_date|dfmt }}</td><td class="n">{{ a.approved_days_per_week }}</td><td class="n">{{ a.units_used }} / {{ a.total_approved_units }}</td><td><span class="pill {{ a.auth_status }}">{{ a.auth_status }}</span></td></tr>
+{% else %}<tr><td colspan="6" class="muted">No authorizations on file.</td></tr>{% endfor %}</table></div>
+{% endblock %}

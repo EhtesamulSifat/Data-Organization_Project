@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block body %}
+<h1>Generate claim</h1>
+<form class="f card" method="post"><input type="hidden" name="_csrf" value="{{ csrf_token }}">
+<div class="full"><label for="attendance_id">Visit to bill (visits without a claim)</label><select id="attendance_id" name="attendance_id">{% for v in visits %}<option value="{{ v.attendance_id }}" {{ 'selected' if f.attendance_id==v.attendance_id|string }}>{{ v.service_date|dfmt }} - {{ v.last_name }}, {{ v.first_name }} - {{ v.hours_attended if v.hours_attended is not none else 'open' }} hrs</option>{% endfor %}</select></div>
+<div class="full"><label for="auth_id">Authorization</label><select id="auth_id" name="auth_id">{% for a in auths %}<option value="{{ a.auth_id }}" {{ 'selected' if f.auth_id==a.auth_id|string }}>{{ a.last_name }}, {{ a.first_name }} - {{ a.auth_number }} ({{ a.payer_name }}, {{ a.auth_status }})</option>{% endfor %}</select></div>
+<div><label for="billing_date">Billing date</label><input id="billing_date" type="date" name="billing_date" value="{{ f.billing_date or today }}" required></div>
+<div class="full"><p class="hint">The amount is copied from the payer's contracted day rate. The claim is saved only if every rule passes; otherwise nothing is saved:</p>
+<ul class="rules"><li>C1: the visit has at least 4.00 attended hours.</li><li>C2: the authorization is Active and covers the service date.</li><li>C3: the visit has not been billed before.</li><li>C4: the weekly day limit and total approved units are not exceeded.</li><li>C5: the authorization belongs to the same participant.</li><li>C7: the billing date is not before the service date.</li></ul></div>
+<div class="full"><button class="btn">Generate claim</button> <a class="btn alt" href="{{ url_for('claims') }}">Cancel</a></div></form>
+{% endblock %}

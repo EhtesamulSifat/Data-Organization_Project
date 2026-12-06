@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block body %}
+<h1>Executive dashboard</h1>
+<p class="lede">Live figures from the database as of {{ today|dfmt }}. Every number below is a SQL aggregate run when this page loads.</p>
+<div class="stats">
+<div class="stat"><b>{{ k.headline.total_claims }}</b><span>Claims submitted</span></div>
+<div class="stat"><b>{{ k.headline.total_billed|money }}</b><span>Total billed</span></div>
+<div class="stat"><b>{{ k.headline.total_collected|money }}</b><span>Collected</span></div>
+<div class="stat {{ 'bad' if k.denial_rate > 10 else 'warn' }}"><b>{{ k.denial_rate }}%</b><span>Denial rate</span></div>
+<div class="stat warn"><b>{{ k.unbilled.revenue_at_risk|money }}</b><span>Unbilled revenue ({{ k.unbilled.unbilled_visits }} visits)</span></div>
+</div>
+<div class="card"><h2>Executive summary</h2><ul class="summary">{% for s in k.summary %}<li>{{ s }}</li>{% endfor %}</ul></div>
+<div class="grid g2">
+<div class="card"><h2>Revenue and denials by payer</h2><div class="wrap"><table><tr><th>Payer</th><th class="n">Claims</th><th class="n">Billed</th><th class="n">Collected</th><th class="n">Denied</th></tr>
+{% for r in k.by_payer %}<tr><td>{{ r.payer_name }}</td><td class="n">{{ r.claims }}</td><td class="n">{{ r.billed|money }}</td><td class="n">{{ r.collected|money }}</td><td class="n">{{ r.denial_rate_pct|n1 }}%</td></tr>{% endfor %}</table></div></div>
+<div class="card"><h2>Claims by status</h2><table><tr><th>Status</th><th class="n">Claims</th><th class="n">Billed</th><th class="n">Collected</th></tr>
+{% for r in k.status %}<tr><td><span class="pill {{ r.claim_status }}">{{ r.claim_status }}</span></td><td class="n">{{ r.claims }}</td><td class="n">{{ r.billed|money }}</td><td class="n">{{ r.collected|money }}</td></tr>{% endfor %}</table></div>
+<div class="card"><h2>Authorizations 50% or more used</h2><div class="wrap"><table><tr><th>Participant</th><th>Payer</th><th>Used</th><th class="n">Units</th></tr>
+{% for r in k.utilization %}<tr><td>{{ r.first_name }} {{ r.last_name }}<br><span class="muted">{{ r.auth_number }}</span></td><td>{{ r.payer_name }}</td>
+<td><div class="bar" title="{{ r.utilization_pct|n1 }}%"><i class="{{ 'full' if r.utilization_pct >= 100 else ('hot' if r.utilization_pct >= 80) }}" style="width:{{ [r.utilization_pct,100]|min }}%"></i></div></td>
+<td class="n">{{ r.units_used }} / {{ r.total_approved_units }}</td></tr>{% else %}<tr><td colspan="4" class="muted">No authorization is at 50% yet.</td></tr>{% endfor %}</table></div></div>
+<div class="card"><h2>Average hours attended by mobility</h2><table><tr><th>Mobility</th><th class="n">Visits</th><th class="n">Avg hours</th><th class="n">Min</th><th class="n">Max</th><th class="n">Billable</th></tr>
+{% for r in k.mobility %}<tr><td>{{ r.mobility_status }}</td><td class="n">{{ r.visits }}</td><td class="n">{{ r.avg_hours|n2 }}</td><td class="n">{{ r.min_hours|n2 }}</td><td class="n">{{ r.max_hours|n2 }}</td><td class="n">{{ r.billable_pct|n1 }}%</td></tr>{% endfor %}</table></div>
+</div>
+<div class="card"><h2>Staff credentials expired or expiring within 60 days</h2><div class="wrap"><table><tr><th>Staff</th><th>Role</th><th>CPR expires</th><th>HIPAA training</th><th>Wellness clearance</th></tr>
+{% for r in k.alerts %}<tr><td>{{ r.staff_first_name }} {{ r.staff_last_name }}</td><td>{{ r.job_role }}</td><td>{{ r.cpr_expiration_date|dfmt }}</td><td>{{ r.hipaa_cert_date|dfmt }}</td><td>{{ r.wellness_clearance_date|dfmt }}</td></tr>{% else %}<tr><td colspan="5" class="muted">All credentials are current.</td></tr>{% endfor %}</table></div></div>
+{% endblock %}

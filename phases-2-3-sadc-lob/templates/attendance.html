@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block body %}
+<h1>Attendance</h1>
+<form class="filters" method="get"><div><label for="q">Participant name</label><input id="q" name="q" value="{{ term }}"></div>
+<div><label for="days">Period</label><select id="days" name="days">{% for d,l in [('7','Last 7 days'),('30','Last 30 days'),('60','Last 60 days'),('all','All time')] %}<option value="{{ d }}" {{ 'selected' if days==d }}>{{ l }}</option>{% endfor %}</select></div>
+<button class="btn alt">Filter</button>{% if can('attendance_new') %}<a class="btn" href="{{ url_for('attendance_new') }}">Record attendance</a>{% endif %}</form>
+<div class="card wrap"><table><tr><th>Date</th><th>Participant</th><th>In</th><th>Out</th><th class="n">Hours</th><th>Billable</th><th>Verified by</th><th>Claim</th></tr>
+{% for r in rows %}<tr><td>{{ r.service_date|dfmt }}</td><td>{{ r.last_name }}, {{ r.first_name }}</td><td>{{ r.check_in_time|tfmt }}</td>
+<td>{% if r.check_out_time %}{{ r.check_out_time|tfmt }}{% elif can('attendance_checkout') %}<a class="btn alt sm" href="{{ url_for('attendance_checkout', att_id=r.attendance_id) }}">Check out</a>{% else %}-{% endif %}</td>
+<td class="n">{{ r.hours_attended if r.hours_attended is not none else '-' }}</td>
+<td><span class="pill {{ 'ok' if r.billable_status else '' }}">{{ 'Yes' if r.billable_status else 'No' }}</span></td>
+<td>{{ r.staff_first_name }} {{ r.staff_last_name }}</td><td>{% if r.claim_id %}{{ r.claim_control_number }}{% elif r.billable_status %}<span class="pill warn">Not billed</span>{% else %}-{% endif %}</td></tr>
+{% else %}<tr><td colspan="8" class="muted">No visits in this period.</td></tr>{% endfor %}</table></div>
+{% endblock %}

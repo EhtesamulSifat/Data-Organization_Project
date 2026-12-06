@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block body %}
+<h1>Check out {{ a.first_name }} {{ a.last_name }}</h1>
+<form class="f card" method="post"><input type="hidden" name="_csrf" value="{{ csrf_token }}">
+<div class="full">Visit on {{ a.service_date|dfmt }}, checked in at {{ a.check_in_time|tfmt }}.</div>
+<div><label for="check_out">Check-out time</label><input id="check_out" type="time" name="check_out" required></div>
+<div class="full"><button class="btn">Save check-out</button> <a class="btn alt" href="{{ url_for('attendance') }}">Cancel</a></div></form>
+{% endblock %}

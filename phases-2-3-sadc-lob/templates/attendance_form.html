@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block body %}
+<h1>Record attendance</h1>
+<form class="f card" method="post"><input type="hidden" name="_csrf" value="{{ csrf_token }}">
+<div><label for="participant_id">Participant</label><select id="participant_id" name="participant_id">{% for p in participants %}<option value="{{ p.participant_id }}" {{ 'selected' if f.participant_id==p.participant_id|string }}>{{ p.last_name }}, {{ p.first_name }} ({{ p.cin_number }})</option>{% endfor %}</select></div>
+<div><label for="staff_id">Verifying staff</label><select id="staff_id" name="staff_id">{% for s in staff %}<option value="{{ s.staff_id }}" {{ 'selected' if f.staff_id==s.staff_id|string }}>{{ s.staff_last_name }}, {{ s.staff_first_name }} - {{ s.job_role }}</option>{% endfor %}</select></div>
+<div><label for="service_date">Service date</label><input id="service_date" type="date" name="service_date" max="{{ today }}" value="{{ f.service_date or today }}" required></div>
+<div><label for="check_in">Check-in</label><input id="check_in" type="time" name="check_in" value="{{ f.check_in or '08:30' }}" required></div>
+<div><label for="check_out">Check-out (leave blank if still here)</label><input id="check_out" type="time" name="check_out" value="{{ f.check_out or '' }}"></div>
+<div class="full"><ul class="rules"><li>One visit per participant per day (C3).</li><li>The verifier must be direct-care staff with current CPR, HIPAA and wellness records (C6).</li><li>Check-out must be after check-in; hours are calculated and 4.00 or more makes the visit billable (C1, C7).</li></ul></div>
+<div class="full"><button class="btn">Save attendance</button> <a class="btn alt" href="{{ url_for('attendance') }}">Cancel</a></div></form>
+{% endblock %}

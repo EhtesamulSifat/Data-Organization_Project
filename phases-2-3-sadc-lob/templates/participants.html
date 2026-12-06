@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block body %}
+<h1>Participants</h1>{% if masked %}<p class="lede">Billing view: date of birth, mobility and phone are hidden (minimum necessary).</p>{% endif %}
+<form class="filters" method="get"><div><label for="q">Search name or CIN</label><input id="q" name="q" value="{{ term }}"></div>
+<div><label for="all">Show</label><select id="all" name="all"><option value="0">Active only</option><option value="1" {{ 'selected' if show_all }}>Active and inactive</option></select></div>
+<button class="btn alt">Filter</button>{% if can('participant_new') %}<a class="btn" href="{{ url_for('participant_new') }}">Add participant</a>{% endif %}</form>
+<div class="card wrap"><table><tr><th>Name</th><th>CIN</th><th>Date of birth</th><th>Mobility</th><th class="n">Visits</th><th>Status</th><th></th></tr>
+{% for r in rows %}<tr><td><a href="{{ url_for('participant_detail', pid=r.participant_id) }}">{{ r.last_name }}, {{ r.first_name }}</a></td><td>{{ r.cin_number }}</td><td>{% if r.date_of_birth %}{{ r.date_of_birth|dfmt }}{% else %}<span class="muted">hidden</span>{% endif %}</td><td>{% if r.mobility_status %}{{ r.mobility_status }}{% else %}<span class="muted">hidden</span>{% endif %}</td><td class="n">{{ r.visits }}</td>
+<td><span class="pill {{ 'ok' if r.is_active else 'bad' }}">{{ 'Active' if r.is_active else 'Inactive' }}</span></td>
+<td class="right">{% if can('participant_edit') %}<a class="btn alt sm" href="{{ url_for('participant_edit', pid=r.participant_id) }}">Edit</a>{% endif %}
+{% if can('participant_toggle') %}<form class="inline" method="post" action="{{ url_for('participant_toggle', pid=r.participant_id) }}" onsubmit="{% if r.is_active %}return confirm('Deactivate this record? It stays in the database for billing history.'){% endif %}"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><input type="hidden" name="active" value="{{ 0 if r.is_active else 1 }}">
+<button class="btn sm {{ 'danger' if r.is_active else 'alt' }}" style="width:auto">{{ 'Deactivate' if r.is_active else 'Reactivate' }}</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="7" class="muted">No participants match. Clear the search or add one.</td></tr>{% endfor %}</table></div>
+{% endblock %}

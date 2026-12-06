@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block body %}
+<h1>Payers</h1>
+<form class="filters" method="get"><div><label for="all">Show</label><select id="all" name="all"><option value="0">Active only</option><option value="1" {{ 'selected' if show_all }}>Active and inactive</option></select></div>
+<button class="btn alt">Filter</button><a class="btn" href="{{ url_for('payer_new') }}">Add payer</a></form>
+<div class="card wrap"><table><tr><th>Payer</th><th>Plan</th><th>Electronic ID</th><th class="n">Day rate</th><th class="n">Authorizations</th><th>Status</th><th></th></tr>
+{% for r in rows %}<tr><td>{{ r.payer_name }}</td><td>{{ r.plan_type }}</td><td>{{ r.electronic_payer_id }}</td><td class="n">{{ r.contracted_day_rate|money }}</td><td class="n">{{ r.authorizations }}</td>
+<td><span class="pill {{ 'ok' if r.is_active else 'bad' }}">{{ 'Active' if r.is_active else 'Inactive' }}</span></td>
+<td class="right"><a class="btn alt sm" href="{{ url_for('payer_edit', payer_id=r.payer_id) }}">Edit</a>
+{% if can('payer_toggle') %}<form class="inline" method="post" action="{{ url_for('payer_toggle', payer_id=r.payer_id) }}" onsubmit="{% if r.is_active %}return confirm('Deactivate this record? It stays in the database for billing history.'){% endif %}"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><input type="hidden" name="active" value="{{ 0 if r.is_active else 1 }}">
+<button class="btn sm {{ 'danger' if r.is_active else 'alt' }}" style="width:auto">{{ 'Deactivate' if r.is_active else 'Reactivate' }}</button></form>{% endif %}</td></tr>{% endfor %}</table></div>
+{% endblock %}

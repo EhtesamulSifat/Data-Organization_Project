@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block body %}
+<h1>Care notes</h1>
+<p class="lede">Stored in MongoDB, a document database. Each note type has its own fields and is read back as one complete record. Participants and staff still come from Azure SQL.</p>
+{% if not enabled %}<div class="card"><p>Care notes are switched off. Add <b>MONGO_URI</b> (and optionally <b>MONGO_DB</b>) to your <b>.env</b> file and restart the app. The rest of the application works without it.</p></div>
+{% else %}
+<div class="stats">{% for c in counts %}<div class="stat"><b>{{ c.notes }}</b><span>{{ c._id }} notes</span></div>{% else %}<div class="stat"><b>0</b><span>No notes yet</span></div>{% endfor %}</div>
+<form class="filters" method="get"><div><label for="participant_id">Participant</label><select id="participant_id" name="participant_id"><option value="">All</option>{% for p in participants %}<option value="{{ p.participant_id }}" {{ 'selected' if pid==p.participant_id|string }}>{{ p.last_name }}, {{ p.first_name }}</option>{% endfor %}</select></div>
+<div><label for="note_type">Type</label><select id="note_type" name="note_type"><option value="">All</option>{% for t in types %}<option {{ 'selected' if ntype==t }}>{{ t }}</option>{% endfor %}</select></div>
+<button class="btn alt">Filter</button><a class="btn" href="{{ url_for('note_new') }}">Add note</a></form>
+{% for n in rows %}<div class="card"><h2>{{ n.note_type }} <span class="pill">{{ n.participant.name }}</span></h2>
+<p class="muted">{{ n.recorded_at.strftime('%b %d, %Y %I:%M %p') }} UTC, by {{ n.recorded_by.name }} ({{ n.recorded_by.role }})</p>
+<table>{% for k, v in n.details.items() %}<tr><th style="width:30%">{{ k.replace('_',' ')|capitalize }}</th><td>{% if v is iterable and v is not string %}{{ v|join(', ') }}{% elif v is sameas true %}Yes{% elif v is sameas false %}No{% else %}{{ v }}{% endif %}</td></tr>{% endfor %}</table></div>
+{% else %}<div class="card muted">No notes match. Add the first one.</div>{% endfor %}
+{% endif %}{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block body %}
+<h1>Update claim {{ c.claim_control_number }}</h1>
+<form class="f card" method="post"><input type="hidden" name="_csrf" value="{{ csrf_token }}">
+<div class="full">{{ c.first_name }} {{ c.last_name }}, service on {{ c.service_date|dfmt }}. Billed {{ c.billed_amount|money }}, currently <span class="pill {{ c.claim_status }}">{{ c.claim_status }}</span>.</div>
+<div><label for="claim_status">New status</label><select id="claim_status" name="claim_status">{% for s in statuses %}<option {{ 'selected' if c.claim_status==s }}>{{ s }}</option>{% endfor %}</select></div>
+<div><label for="paid_amount">Amount paid ($)</label><input id="paid_amount" name="paid_amount" inputmode="decimal" value="{{ c.paid_amount }}"></div>
+<div class="full"><p class="hint">Paid needs an amount above $0 and no more than the billed amount. Any other status resets the paid amount to $0. A denied claim frees its unit on the authorization.</p></div>
+<div class="full"><button class="btn">Save update</button> <a class="btn alt" href="{{ url_for('claims') }}">Cancel</a></div></form>
+{% endblock %}
